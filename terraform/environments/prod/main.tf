@@ -28,4 +28,5 @@ module "ai_worker" {
   enable_cloudwatch_logs     = var.enable_cloudwatch_logs
   kms_master_key_arn         = local.kms_master_key_arn
   datadog_api_key_secret_arn = local.datadog_api_key_secret_arn
+  dd_trace_sample_rate       = var.dd_trace_sample_rate
 }

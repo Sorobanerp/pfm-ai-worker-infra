@@ -130,7 +130,7 @@ resource "aws_lambda_function" "ai_worker" {
       DD_ENV                      = var.environment
       DD_VERSION                  = var.image_tag
       DD_LOGS_INJECTION           = "true"
-      DD_TRACE_SAMPLE_RATE        = "0.10"
+      DD_TRACE_SAMPLE_RATE        = var.dd_trace_sample_rate
       DD_SITE                     = "us3.datadoghq.com"
       OTEL_EXPORTER_OTLP_ENDPOINT = "https://otel-collector.pfm.internal:4318"
       DD_CREDENTIAL_ARN           = var.datadog_api_key_secret_arn
