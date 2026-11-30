@@ -126,6 +126,9 @@ resource "aws_lambda_function" "ai_worker" {
       APP_ENV                     = var.environment
       CLOUDWATCH_LOGS_ENABLED     = "false"
       TX_CATEGORIZED_TOPIC        = "tx.categorized"
+      KAFKA_SECURITY_PROTOCOL     = "SASL_SSL"
+      KAFKA_SASL_MECHANISM        = "SCRAM-SHA-256"
+      KAFKA_CREDENTIAL_ARN        = var.kafka_secret_arn
       DD_SERVICE                  = "pfm-ai-worker-python"
       DD_ENV                      = var.environment
       DD_VERSION                  = var.image_tag

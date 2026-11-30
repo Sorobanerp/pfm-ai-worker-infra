@@ -14,6 +14,7 @@ data "terraform_remote_state" "shared" {
 locals {
   kms_master_key_arn         = try(data.terraform_remote_state.shared.outputs.kms_master_key_arn, "arn:aws:kms:${var.aws_region}:366476833548:alias/pfm-master-key-${var.environment}")
   datadog_api_key_secret_arn = try(data.terraform_remote_state.shared.outputs.datadog_api_key_secret_arn, "arn:aws:secretsmanager:${var.aws_region}:*:secret:pfm/${var.environment}/datadog/api-key-*")
+  kafka_secret_arn           = try(data.terraform_remote_state.shared.outputs.kafka_secret_arn, "")
 }
 
 module "ai_worker" {
@@ -28,5 +29,6 @@ module "ai_worker" {
   enable_cloudwatch_logs     = var.enable_cloudwatch_logs
   kms_master_key_arn         = local.kms_master_key_arn
   datadog_api_key_secret_arn = local.datadog_api_key_secret_arn
+  kafka_secret_arn           = local.kafka_secret_arn
   dd_trace_sample_rate       = var.dd_trace_sample_rate
 }
