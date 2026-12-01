@@ -56,3 +56,9 @@ variable "enable_cloudwatch_logs" {
   type        = bool
   default     = false
 }
+
+variable "kafka_bootstrap_servers" {
+  description = "Redpanda Serverless Kafka bootstrap servers for Lambda Self-Managed Kafka ESM"
+  type        = list(string)
+  default     = []
+}

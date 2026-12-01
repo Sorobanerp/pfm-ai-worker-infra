@@ -67,3 +67,21 @@ variable "kafka_secret_arn" {
   type        = string
   default     = ""
 }
+
+variable "kafka_lambda_sasl_secret_arn" {
+  description = "Secrets Manager ARN for Lambda ESM SASL_SCRAM_256_AUTH ({username, password})"
+  type        = string
+  default     = ""
+}
+
+variable "kafka_bootstrap_servers" {
+  description = "Redpanda Serverless Kafka bootstrap servers (host:port) for Self-Managed Kafka ESM"
+  type        = list(string)
+  default     = []
+}
+
+variable "datadog_extension_layer_arn" {
+  description = "Datadog Lambda Extension Arm64 Layer ARN for native log shipping to us3.datadoghq.com"
+  type        = string
+  default     = "arn:aws:lambda:us-east-2:464622532012:layer:Datadog-Extension-ARM:67"
+}
