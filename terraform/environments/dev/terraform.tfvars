@@ -11,3 +11,6 @@ dd_trace_sample_rate   = "0.05"
 desired_count          = 1
 min_capacity           = 1
 max_capacity           = 1
+kafka_bootstrap_servers = [
+  "dc6ku5gtdmcc7383ets0.any.us-west-2.mpx.prd.cloud.redpanda.com:9092"
+]

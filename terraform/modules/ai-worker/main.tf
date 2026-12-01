@@ -116,6 +116,11 @@ resource "aws_lambda_function" "ai_worker" {
   timeout          = 30
   filename         = data.archive_file.lambda_stub.output_path
   source_code_hash = data.archive_file.lambda_stub.output_base64sha256
+  layers           = var.datadog_extension_layer_arn != "" ? [var.datadog_extension_layer_arn] : []
+
+  lifecycle {
+    ignore_changes = [filename, source_code_hash]
+  }
 
   dead_letter_config {
     target_arn = aws_sqs_queue.ai_worker_dlq.arn
@@ -126,15 +131,19 @@ resource "aws_lambda_function" "ai_worker" {
       APP_ENV                     = var.environment
       CLOUDWATCH_LOGS_ENABLED     = "false"
       TX_CATEGORIZED_TOPIC        = "tx.categorized"
+      KAFKA_PUBLISH_ENABLED       = "true"
       KAFKA_SECURITY_PROTOCOL     = "SASL_SSL"
       KAFKA_SASL_MECHANISM        = "SCRAM-SHA-256"
       KAFKA_CREDENTIAL_ARN        = var.kafka_secret_arn
+      GEMINI_API_KEY_SECRET_ARN   = aws_secretsmanager_secret.gemini_api_key.arn
       DD_SERVICE                  = "pfm-ai-worker-python"
       DD_ENV                      = var.environment
       DD_VERSION                  = var.image_tag
       DD_LOGS_INJECTION           = "true"
+      DD_SERVERLESS_LOGS_ENABLED  = "true"
       DD_TRACE_SAMPLE_RATE        = var.dd_trace_sample_rate
       DD_SITE                     = "us3.datadoghq.com"
+      DD_API_KEY_SECRET_ARN       = var.datadog_api_key_secret_arn
       OTEL_EXPORTER_OTLP_ENDPOINT = "https://otel-collector.pfm.internal:4318"
       DD_CREDENTIAL_ARN           = var.datadog_api_key_secret_arn
     }
@@ -145,6 +154,32 @@ resource "aws_lambda_function" "ai_worker" {
     ManagedBy   = "OpenTofu"
     ADR         = "ADR-009"
   }
+}
+
+resource "aws_lambda_event_source_mapping" "redpanda_statement_extracted" {
+  count             = length(var.kafka_bootstrap_servers) > 0 && var.kafka_lambda_sasl_secret_arn != "" ? 1 : 0
+  function_name     = aws_lambda_function.ai_worker.arn
+  topics            = ["statement.raw.extracted"]
+  starting_position = "LATEST"
+  batch_size        = 10
+  enabled           = true
+
+  self_managed_event_source {
+    endpoints = {
+      KAFKA_BOOTSTRAP_SERVERS = join(",", var.kafka_bootstrap_servers)
+    }
+  }
+
+  self_managed_kafka_event_source_config {
+    consumer_group_id = "pfm-ai-worker-${var.environment}-v1"
+  }
+
+  source_access_configuration {
+    type = "SASL_SCRAM_256_AUTH"
+    uri  = var.kafka_lambda_sasl_secret_arn
+  }
+
+  depends_on = [aws_iam_role_policy.lambda_least_privilege]
 }
 
 resource "aws_lambda_function_url" "ai_worker_webhook" {
