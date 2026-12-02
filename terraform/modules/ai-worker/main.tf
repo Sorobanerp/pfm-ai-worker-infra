@@ -116,7 +116,7 @@ resource "aws_lambda_function" "ai_worker" {
   timeout          = 30
   filename         = data.archive_file.lambda_stub.output_path
   source_code_hash = data.archive_file.lambda_stub.output_base64sha256
-  layers           = var.datadog_extension_layer_arn != "" ? [var.datadog_extension_layer_arn] : []
+  layers           = compact([var.datadog_extension_layer_arn, var.datadog_python_layer_arn])
 
   lifecycle {
     ignore_changes = [filename, source_code_hash]
@@ -139,6 +139,8 @@ resource "aws_lambda_function" "ai_worker" {
       DD_SERVICE                  = "pfm-ai-worker-python"
       DD_ENV                      = var.environment
       DD_VERSION                  = var.image_tag
+      AWS_LAMBDA_EXEC_WRAPPER     = "/opt/datadog_wrapper"
+      DD_TRACE_ENABLED            = "true"
       DD_LOGS_INJECTION           = "true"
       DD_SERVERLESS_LOGS_ENABLED  = "true"
       DD_TRACE_SAMPLE_RATE        = var.dd_trace_sample_rate
