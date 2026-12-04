@@ -116,7 +116,7 @@ resource "aws_lambda_function" "ai_worker" {
   timeout          = 30
   filename         = data.archive_file.lambda_stub.output_path
   source_code_hash = data.archive_file.lambda_stub.output_base64sha256
-  layers           = compact([var.datadog_extension_layer_arn, var.datadog_python_layer_arn])
+  layers           = []
 
   lifecycle {
     ignore_changes = [filename, source_code_hash]
@@ -128,26 +128,19 @@ resource "aws_lambda_function" "ai_worker" {
 
   environment {
     variables = {
-      APP_ENV                     = var.environment
-      CLOUDWATCH_LOGS_ENABLED     = "false"
-      TX_CATEGORIZED_TOPIC        = "tx.categorized"
-      KAFKA_PUBLISH_ENABLED       = "true"
-      KAFKA_SECURITY_PROTOCOL     = "SASL_SSL"
-      KAFKA_SASL_MECHANISM        = "SCRAM-SHA-256"
-      KAFKA_CREDENTIAL_ARN        = var.kafka_secret_arn
-      GEMINI_API_KEY_SECRET_ARN   = aws_secretsmanager_secret.gemini_api_key.arn
-      DD_SERVICE                  = "pfm-ai-worker-python"
-      DD_ENV                      = var.environment
-      DD_VERSION                  = var.image_tag
-      AWS_LAMBDA_EXEC_WRAPPER     = "/opt/datadog_wrapper"
-      DD_TRACE_ENABLED            = "true"
-      DD_LOGS_INJECTION           = "true"
-      DD_SERVERLESS_LOGS_ENABLED  = "true"
-      DD_TRACE_SAMPLE_RATE        = var.dd_trace_sample_rate
-      DD_SITE                     = "us3.datadoghq.com"
-      DD_API_KEY_SECRET_ARN       = var.datadog_api_key_secret_arn
-      OTEL_EXPORTER_OTLP_ENDPOINT = "https://otel-collector.pfm.internal:4318"
-      DD_CREDENTIAL_ARN           = var.datadog_api_key_secret_arn
+      APP_ENV                   = var.environment
+      APP_VERSION               = var.image_tag
+      CLOUDWATCH_LOGS_ENABLED   = "false"
+      TX_CATEGORIZED_TOPIC      = "tx.categorized"
+      KAFKA_PUBLISH_ENABLED     = "true"
+      KAFKA_SECURITY_PROTOCOL   = "SASL_SSL"
+      KAFKA_SASL_MECHANISM      = "SCRAM-SHA-256"
+      KAFKA_CREDENTIAL_ARN      = var.kafka_secret_arn
+      GEMINI_API_KEY_SECRET_ARN = aws_secretsmanager_secret.gemini_api_key.arn
+      OTEL_SERVICE_NAME         = "pfm-ai-worker-python"
+      OTEL_CREDENTIAL_ARN       = var.otel_credentials_secret_arn
+      OTEL_TRACES_SAMPLER       = "parentbased_traceidratio"
+      OTEL_TRACES_SAMPLER_ARG   = var.dd_trace_sample_rate
     }
   }
 

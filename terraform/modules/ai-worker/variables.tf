@@ -91,3 +91,9 @@ variable "datadog_python_layer_arn" {
   type        = string
   default     = "arn:aws:lambda:us-east-2:464622532012:layer:Datadog-Python312-ARM:115"
 }
+
+variable "otel_credentials_secret_arn" {
+  description = "Secrets Manager ARN for Grafana Cloud Free Forever OTLP credentials (ADR-010)"
+  type        = string
+  default     = ""
+}
